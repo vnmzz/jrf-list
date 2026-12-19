@@ -1,4 +1,4 @@
-// JRF War, website version 1.5.1. Generated from jrf-war.user.js; edit that file, not this one.
+// JRF War, website version 1.5.2. Generated from jrf-war.user.js; edit that file, not this one.
 
 (function () {
   'use strict';
@@ -638,8 +638,15 @@
     sharedBusy = true;
     lastShared = Date.now();
     try {
-      const r = await rpc('get_stats', { p_token: state.token, p_since: state.statsSince });
+      const first = !state.sharedLoaded;
+      const r = await rpc('get_stats', { p_token: state.token, p_since: first ? 0 : state.statsSince });
       if (!r || !r.ok) { sharedFailed(); return; }
+      if (first) {
+        // Stats this phone got from FF Scouter earlier that the server doesn't have yet: share them now.
+        const onServer = new Set((r.stats || []).map((row) => String(row.id)));
+        const mine = Object.keys(state.ff).filter((id) => !onServer.has(String(id)) && state.ff[id] && state.ff[id].bs && state.ff[id].src !== 'shared');
+        if (mine.length) pushStats(mine.slice(0, 500));
+      }
       for (const row of r.stats || []) {
         const old = state.ff[row.id];
         if (old && (old.got || old.at || 0) >= Number(row.g) - 60) continue; // ours is as new
