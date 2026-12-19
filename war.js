@@ -1,4 +1,4 @@
-// JRF War, website version 1.5.0. Generated from jrf-war.user.js; edit that file, not this one.
+// JRF War, website version 1.5.1. Generated from jrf-war.user.js; edit that file, not this one.
 
 (function () {
   'use strict';
@@ -1077,7 +1077,7 @@
     .ibtn.on { background: #233b49; border-color: #4e8199; color: #b7e7ff; }
     .sec .msg, .sec .notice { padding: 6px 8px; }
     .sec .notice a { color: #f6c98d; }
-    .thead, .trow { display: grid; grid-template-columns: minmax(0, 1fr) 36px 64px 112px 108px 54px; align-items: center; gap: 10px; padding: 0 10px; }
+    .thead, .trow { display: grid; grid-template-columns: minmax(0, 1fr) 36px 64px 112px 84px 78px; align-items: center; gap: 10px; padding: 0 10px; }
     .thead { height: 26px; color: #8a929c; font-size: 11px; font-weight: 700; text-transform: uppercase; background: #181c21; border-bottom: 1px solid #2a3038; }
     .trow { min-height: 42px; border-bottom: 1px solid #22272e; }
     .trow.mine { background: #1f2a1f; }
@@ -1092,14 +1092,14 @@
     .trow .btn.taken { max-width: none; }
     .sec .pad { padding: 10px; gap: 10px; }
     .sec .empty { padding: 16px; }
-    .sec.act .thead, .sec.act .trow { grid-template-columns: minmax(0, 1fr) 36px 64px 84px 112px 108px 54px; }
+    .sec.act .thead, .sec.act .trow { grid-template-columns: minmax(0, 1fr) 36px 64px 84px 112px 84px 78px; }
     .thead > span:nth-child(2) { text-align: center; }
     .tact { font-size: 12px; white-space: nowrap; }
     .tact.Online { color: #6fd59a; } .tact.Idle { color: #e8b04f; } .tact.Offline { color: #8a929c; }
     .tname .tact { display: none; }
     .tname .nm { display: flex; flex-direction: column; min-width: 0; }
     @media (max-width: 480px) {
-      .thead, .trow, .sec.act .thead, .sec.act .trow { grid-template-columns: minmax(0, 1fr) 24px 44px 72px 74px 38px; gap: 4px; padding: 0 6px; }
+      .thead, .trow, .sec.act .thead, .sec.act .trow { grid-template-columns: minmax(0, 1fr) 24px 44px 72px 56px 56px; gap: 4px; padding: 0 6px; }
       .thead .hact, .trow > .tact { display: none; }
       .tname .tact { display: block; font-size: 11px; }
     }
@@ -1198,17 +1198,21 @@
     .sec.jrf .tbs.easy { color: #6fd59a; } .sec.jrf .tbs.mid { color: #e8b04f; } .sec.jrf .tbs.hard { color: #f08d8d; }
     .sec.jrf .st.ok { color: #6fd59a; } .sec.jrf .st.hosp { color: #f08d8d; } .sec.jrf .st.travel { color: #7dd3fc; }
     .sec.jrf .dot { background: #555; } .sec.jrf .dot.Online { background: #6fd59a; } .sec.jrf .dot.Idle { background: #e8b04f; }
-    /* Dib: solid JRF red, like the announcement buttons */
+    /* Dib: calm dark button with a grey outline. Attack (below) is the loud red one. */
     .sec.jrf .trow .btn {
-      height: 26px; border-radius: 0; border: 1px solid #e00000; background: #c40000; color: #fff;
+      height: 26px; border-radius: 0; border: 1px solid #555; background: #1e1e1e; color: #cfcfcf;
       font: 700 11px/24px Arial, sans-serif; letter-spacing: 1.5px; text-transform: uppercase; text-shadow: none;
     }
-    .sec.jrf .trow .btn:not(:disabled):hover { background: #e00000; }
+    .sec.jrf .trow .btn:not(:disabled):hover { background: #2a2a2a; border-color: #888; color: #fff; }
     .sec.jrf .trow .btn.mine { background: #111; border-color: #c40000; color: #ff6b6b; }
     .sec.jrf .trow .btn.taken, .sec.jrf .trow .btn.taken:disabled { background: #202020; border-color: #3a0d0d; color: #ccc; letter-spacing: 0; text-transform: none; font: 700 12px/24px Arial, sans-serif; }
     .sec.jrf .trow .btn.wait, .sec.jrf .trow .btn:disabled { background: #1a1a1a; border-color: #2a2a2a; color: #777; }
-    .sec.jrf .trow .btn.atk { background: none; border: 0; padding: 0; color: #bbb; font: 700 10px Arial, sans-serif; letter-spacing: .5px; text-transform: uppercase; }
-    .sec.jrf .trow .btn.atk:hover { color: #ff4d4d; text-decoration: none; background: none; }
+    .sec.jrf .trow .btn.atk {
+      display: flex; align-items: center; justify-content: center; box-sizing: border-box; text-decoration: none;
+      background: #c40000; border: 1px solid #e00000; color: #fff; padding: 0 2px;
+      font: 700 11px/24px Arial, sans-serif; letter-spacing: 1.5px; text-transform: uppercase;
+    }
+    .sec.jrf .trow .btn.atk:hover { background: #e00000; color: #fff; text-decoration: none; }
     .sec.jrf .msg { background: #202020; color: #ddd; border-left: 4px solid #8b0000; border-bottom: 0; }
     .sec.jrf .notice { background: #2a0d0d; color: #ff9b9b; }
     .sec.jrf .card { background: #202020; border-left: 4px solid #8b0000; border-radius: 0; box-shadow: none; }
@@ -1226,18 +1230,18 @@
       .sec.jrf .tbtn, .sec.jrf .sbar .chip { padding: 0 7px; letter-spacing: 1px; }
       .sec.jrf .sbar .chips.srow .chip, .sbar .chips.srow .chip { padding: 0 3px; font-size: 9.5px; letter-spacing: 0; }
       .sec.jrf .trow .btn { letter-spacing: .5px; }
-      .sec.jrf .trow .btn.atk { letter-spacing: 0; font-size: 9px; }
+      .sec.jrf .trow .btn.atk { letter-spacing: .5px; }
       .sec.jrf .thead { letter-spacing: .5px; font-size: 10px; }
       .sec.jrf .stitle { letter-spacing: 2px; }
       .sec.jrf .vbtn { padding: 0 6px; letter-spacing: .5px; }
     }
     /* Small phones (360px wide and under): one size smaller, tighter columns. */
     @media (max-width: 360px) {
-      .thead, .trow, .sec.act .thead, .sec.act .trow { grid-template-columns: minmax(56px, 1fr) 20px 38px 58px 62px 34px; gap: 3px; padding: 0 4px; }
+      .thead, .trow, .sec.act .thead, .sec.act .trow { grid-template-columns: minmax(56px, 1fr) 20px 38px 58px 48px 48px; gap: 3px; padding: 0 4px; }
       .trow, .tname a, .tname .nm a, .tst, .tbs, .tlv { font-size: 11px; }
       .tname { gap: 4px; } .dot { width: 6px; height: 6px; flex-basis: 6px; }
       .trow .btn, .sec.jrf .trow .btn { font-size: 10px; letter-spacing: 0; padding: 0 2px; }
-      .sec.jrf .trow .btn.atk, .trow .btn.atk { font-size: 8.5px; letter-spacing: 0; }
+      .trow .btn.atk { font-size: 8.5px; letter-spacing: 0; } .sec.jrf .trow .btn.atk { font-size: 10px; letter-spacing: 0; }
       .thead, .sec.jrf .thead { font-size: 8.5px; letter-spacing: 0; }
       .stitle, .sec.jrf .stitle { font-size: 12px; letter-spacing: 1px; }
       .sec.jrf .sbar .chips.srow .chip, .sbar .chips.srow .chip { font-size: 8.5px; padding: 0 2px; }
