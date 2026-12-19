@@ -261,22 +261,9 @@
 
         <div id="key-set" class="hidden">
           <p class="who" id="who"></p>
-          <p class="note" id="ff-status"></p>
           <div class="row" style="margin-top: 12px">
             <button id="key-change" class="btn ghost">CHANGE KEY</button>
             <button id="key-forget" class="btn ghost">FORGET KEY</button>
-          </div>
-        </div>
-
-        <!-- Only if FF Scouter doesn't know the key above -->
-        <div id="ff-entry" class="hidden" style="margin-top: 14px">
-          <p class="note" style="margin: 0 0 8px">
-            For battle stats, paste the key you use with FF Scouter (the one registered on
-            <a href="https://ffscouter.com" target="_blank" rel="noopener">ffscouter.com</a>):
-          </p>
-          <div class="row">
-            <input id="ff-input" type="text" maxlength="16" placeholder="FF SCOUTER KEY" autocomplete="off" spellcheck="false" />
-            <button id="ff-save" class="btn">SAVE</button>
           </div>
         </div>
 
@@ -322,38 +309,17 @@
         return res.json();
       }
 
-      async function ffRegistered(key) {
-        try {
-          const res = await fetch("https://ffscouter.com/api/v1/check-key?key=" + encodeURIComponent(key));
-          const data = await res.json();
-          return !!(data && data.is_registered);
-        } catch (e) {
-          return null; // couldn't check
-        }
-      }
-
-      function storedFFKey() {
-        try {
-          const v = JSON.parse(localStorage.getItem("jrfwar.ffkey") || "null");
-          return isKey(v) ? v : "";
-        } catch (e) {
-          return "";
-        }
-      }
-
       async function refresh() {
         error("");
         const key = (localStorage.getItem("apiKey") || "").trim();
         if (!isKey(key)) {
           show("key-entry", true);
           show("key-set", false);
-          show("ff-entry", false);
           return;
         }
         show("key-entry", false);
         show("key-set", true);
         $("who").textContent = "Checking your key…";
-        $("ff-status").textContent = "";
         try {
           const u = await tornUser(key);
           if (u.error) {
@@ -364,20 +330,6 @@
           }
         } catch (e) {
           $("who").innerHTML = '<span class="bad">Couldn&#39;t reach Torn. Try again in a minute.</span>';
-        }
-
-        // Battle stats come from FF Scouter, which only answers for keys registered there.
-        const ffKey = storedFFKey() || key;
-        const reg = await ffRegistered(ffKey);
-        if (reg === true) {
-          $("ff-status").innerHTML = 'FF Scouter battle stats: <span class="ok">✓ working</span>';
-          show("ff-entry", false);
-        } else if (reg === false) {
-          $("ff-status").innerHTML = 'FF Scouter battle stats: <span class="bad">✗ this key isn&#39;t registered on FF Scouter</span>';
-          show("ff-entry", true);
-        } else {
-          $("ff-status").textContent = "FF Scouter: couldn't check right now.";
-          show("ff-entry", false);
         }
       }
 
@@ -410,25 +362,6 @@
         }
       }
 
-      async function saveFFKey() {
-        const k = $("ff-input").value.trim();
-        if (!isKey(k)) {
-          error("That doesn't look like an API key (16 letters and numbers).");
-          return;
-        }
-        $("ff-save").disabled = true;
-        const reg = await ffRegistered(k);
-        $("ff-save").disabled = false;
-        if (reg === false) {
-          error("FF Scouter doesn't know that key either. Use the key you signed up to ffscouter.com with.");
-          return;
-        }
-        setJSON("jrfwar.ffkey", k);
-        localStorage.removeItem("jrfwar.ff"); // fetch fresh battle stats with the new key
-        $("ff-input").value = "";
-        refresh();
-      }
-
       function forgetKey() {
         ["apiKey", "jrfwar.key", "jrfwar.token", "jrfwar.me", "jrfwar.ffkey"].forEach((k) => localStorage.removeItem(k));
         refresh();
@@ -436,9 +369,7 @@
 
       $("key-save").onclick = saveKey;
       $("key-input").onkeydown = (e) => { if (e.key === "Enter") saveKey(); };
-      $("ff-save").onclick = saveFFKey;
-      $("ff-input").onkeydown = (e) => { if (e.key === "Enter") saveFFKey(); };
-      $("key-change").onclick = () => { show("key-entry", true); show("key-set", false); show("ff-entry", false); $("key-input").focus(); };
+      $("key-change").onclick = () => { show("key-entry", true); show("key-set", false); $("key-input").focus(); };
       $("key-forget").onclick = forgetKey;
       refresh();
     </script>

@@ -1,4 +1,4 @@
-// JRF War, website version 1.4.3. Generated from jrf-war.user.js; edit that file, not this one.
+// JRF War, website version 1.5.0. Generated from jrf-war.user.js; edit that file, not this one.
 
 (function () {
   'use strict';
@@ -141,7 +141,8 @@
     search: '',
     prefs: Object.assign({ attackNewTab: SITE, side: 'left', jrfView: true, jrfTheme: true, showFF: false }, store.get('prefs', {})),
     showSettings: false,
-    ff: store.get('ff', {}),       // FF Scouter results by player id: { ff, bs, bsText, at }
+    ff: store.get('ff', {}),       // battle stats by player id: { ff, bs, bsText, at (estimated), got (fetched), src: 'ff' | 'shared' }
+    statsSince: store.get('statsSince', 0), // server time of the last shared-stats download
     ffError: '',
     travel: store.get('travel', {}), // when we saw each enemy start flying: id -> { desc, seen, exact }
 
@@ -540,6 +541,7 @@
       }
       state.serverOffset = r.server_now - localNow();
       state.serverError = '';
+      loadShared(!state.sharedLoaded);
       if (r.changed) {
         const wasLead = state.isLead;
         const oldMsg = state.settings.message;
@@ -576,9 +578,89 @@
         if (isKey(k)) return k;
       } catch (e) { /* not there */ }
     }
-    const siteFF = store.get('ffkey', '');
-    if (isKey(siteFF)) return siteFF; // "FF Scouter key" from the website home page
+    if (SITE) return ''; // the website never asks FF Scouter: it reads the stats JRF members shared
     return state.key;
+  }
+
+  // Your own estimated battle stats (members' stats are shared too), for the colours and FF.
+  function myBS() {
+    const f = state.ff[myId()];
+    return f && f.bs ? f.bs : 0;
+  }
+  // Fair fight: FF Scouter's own number when we fetched it ourselves; otherwise
+  // worked out from the stats (Torn: 1 + 8/3 x their stats / yours, at most 3).
+  function ffOf(f) {
+    if (!f) return null;
+    if (f.ff != null) return f.ff;
+    const mine = myBS();
+    if (!mine || !f.bs) return null;
+    return Math.min(3, 1 + (8 / 3) * (f.bs / mine));
+  }
+  // How big they are next to you, as colour bands (same idea as WTFight's defaults).
+  const BS_BANDS = [[19, '#9ca3af', 'much weaker'], [38, '#ffffff', 'weaker'], [57, '#05df72', 'good hit'],
+    [75, '#51a2ff', 'good hit'], [115, '#ff8904', 'about your size'], [Infinity, '#ef4444', 'stronger than you']];
+  function bsBand(f) {
+    const mine = myBS();
+    if (!mine || !f || !f.bs) return null;
+    const pct = (f.bs / mine) * 100;
+    const b = BS_BANDS.find((x) => pct <= x[0]);
+    return { pct, color: b[1], word: b[2] };
+  }
+  function ago(sec) {
+    const d = Math.max(0, Date.now() / 1000 - sec);
+    if (d < 3600) return Math.max(1, Math.round(d / 60)) + ' min';
+    if (d < 86400) return Math.round(d / 3600) + ' h';
+    return Math.round(d / 86400) + ' day' + (Math.round(d / 86400) === 1 ? '' : 's');
+  }
+  function bsInfo(m) {
+    const f = state.ff[m.id];
+    if (!f || !f.bs) return m.name + ': no battle stats yet. They appear once a JRF member with FF Scouter opens the war page.';
+    const band = bsBand(f), ff = ffOf(f);
+    return m.name + ': about ' + (f.bsText || fmtBS(f.bs)) + ' battle stats' +
+      (band ? ' (' + Math.round(band.pct) + '% of yours, ' + band.word + ')' : '') +
+      (ff != null ? ', FF ' + ff.toFixed(2) : '') +
+      '. FF Scouter estimate' + (f.at ? ', ' + ago(f.at) + ' old' : '') +
+      (f.src === 'shared' ? ', shared by JRF.' : '.');
+  }
+
+  // Share what we got from FF Scouter with the faction (the website and anyone without FF Scouter).
+  function pushStats(ids) {
+    if (!state.token || DEMO) return;
+    const rows = ids.map((id) => state.ff[id]).map((f, i) => f && f.bs ? { id: Number(ids[i]), bs: Math.round(f.bs), t: f.bsText || '', e: Math.round(f.at || 0) } : null).filter(Boolean);
+    if (rows.length) rpc('push_stats', { p_token: state.token, p_stats: rows }).catch(() => {});
+  }
+
+  // Download stats other members shared (every 2 minutes, only what's new).
+  let lastShared = 0, sharedBusy = false;
+  async function loadShared(force) {
+    if (!state.token || DEMO || sharedBusy) return;
+    if (!force && Date.now() - lastShared < 120000) return;
+    sharedBusy = true;
+    lastShared = Date.now();
+    try {
+      const r = await rpc('get_stats', { p_token: state.token, p_since: state.statsSince });
+      if (!r || !r.ok) { sharedFailed(); return; }
+      for (const row of r.stats || []) {
+        const old = state.ff[row.id];
+        if (old && (old.got || old.at || 0) >= Number(row.g) - 60) continue; // ours is as new
+        state.ff[row.id] = { ff: null, bs: row.bs == null ? null : Number(row.bs), bsText: row.t || '', at: Number(row.e) || 0, got: Number(row.g) || 0, src: 'shared' };
+      }
+      state.statsSince = Math.max(0, Number(r.server_now) - 5);
+      store.set('ff', state.ff);
+      store.set('statsSince', state.statsSince);
+      state.sharedLoaded = true;
+      loadFF(); // fill in whatever nobody has shared yet
+      scheduleRender();
+    } catch (e) {
+      sharedFailed();
+    } finally {
+      sharedBusy = false;
+    }
+  }
+  // No shared stats from the server: try again in a minute, and meanwhile use FF Scouter ourselves.
+  function sharedFailed() {
+    lastShared = Date.now() - 60000;
+    if (!state.sharedLoaded) { state.sharedLoaded = true; loadFF(); scheduleRender(); }
   }
 
   async function loadFF() {
@@ -592,8 +674,11 @@
     }
     const key = ffKey();
     if (!key || Date.now() - lastFF < ffWait) return;
+    if (state.token && !state.sharedLoaded) return; // see what the faction already has first, so FF Scouter is only asked once
+    // Enemies first, then JRF members (for everyone's colours). Fresh = fetched by anyone in the last 6 hours.
     const fresh = Date.now() / 1000 - 6 * 3600;
-    const ids = Object.keys(state.enemy).filter((id) => !state.ff[id] || state.ff[id].at < fresh);
+    const stale = (id) => !state.ff[id] || (state.ff[id].got || state.ff[id].at || 0) < fresh;
+    const ids = Object.keys(state.enemy).filter(stale).concat(Object.keys(state.home).filter(stale));
     if (!ids.length) return;
     lastFF = Date.now();
     try {
@@ -607,15 +692,17 @@
             ff: r.fair_fight == null ? null : Number(r.fair_fight),
             bs: r.bs_estimate == null ? null : Number(r.bs_estimate),
             bsText: r.bs_estimate_human || '',
-            at: now,
+            at: Number(r.last_updated) || now,
+            got: now,
+            src: 'ff',
           };
         }
         store.set('ff', state.ff);
+        pushStats(data.map((r) => r && r.player_id).filter(Boolean));
         state.ffError = '';
         ffWait = 60000;
       } else {
-        // Inside Torn: no message, the BS column just shows a dash. On the website, say how to fix it.
-        state.ffError = SITE && data && data.code === 6 ? 'FF Scouter doesn\'t know this key, so no battle stats. Add the key you use with FF Scouter on the home page.' : 'unavailable';
+        state.ffError = 'unavailable'; // no message: shared stats (if any) still show
         ffWait = 5 * 60000;
       }
     } catch (e) {
@@ -1351,7 +1438,9 @@
     if (touching) return;
     const notices = secRoot.querySelector('.notices');
     if (notices) {
-      const msgs = [state.tornError, state.serverError, SITE && state.ffError !== 'unavailable' ? state.ffError : ''].filter(Boolean);
+      const noStats = SITE && state.sharedLoaded && Object.keys(state.enemy).length && !Object.keys(state.enemy).some((id) => state.ff[id] && state.ff[id].bs);
+      const msgs = [state.tornError, state.serverError,
+        noStats ? 'No battle stats yet. They appear here once a JRF member with FF Scouter opens the war page in Torn.' : ''].filter(Boolean);
       notices.innerHTML = msgs.map((t) => '<div class="notice">' + esc(t) + '</div>').join('');
     }
     const list = secRoot.querySelector('.list');
@@ -1387,14 +1476,16 @@
     else dib = '<span></span>'; // keeps the Attack button in its own column
 
     const f = state.ff[m.id];
-    let bs = '<span class="tbs none">' + (state.ffError ? '–' : '…') + '</span>';
+    const waiting = !SITE ? !state.ffError : !state.sharedLoaded;
+    let bs = '<span class="tbs none" data-act="bsinfo" data-id="' + m.id + '">' + (waiting ? '…' : '–') + '</span>';
     if (f && (f.bs || f.bsText)) {
-      const cls = f.ff == null ? '' : f.ff <= 2 ? 'easy' : f.ff <= 3.5 ? 'mid' : 'hard';
-      const shown = state.prefs.showFF ? (f.ff == null ? '?' : f.ff.toFixed(2)) : (f.bsText || fmtBS(f.bs));
-      const tip = state.prefs.showFF ? 'Battle stats ' + (f.bsText || fmtBS(f.bs)) : 'Fair fight ' + (f.ff == null ? '?' : f.ff.toFixed(2));
-      bs = '<span class="tbs ' + cls + '" title="' + esc(tip) + '">' + esc(shown) + '</span>';
+      const ff = ffOf(f), band = bsBand(f);
+      const cls = band ? '' : ff == null ? '' : ff <= 2 ? 'easy' : ff <= 2.5 ? 'mid' : 'hard';
+      const shown = state.prefs.showFF ? (ff == null ? '?' : ff.toFixed(2)) : (f.bsText || fmtBS(f.bs));
+      bs = '<span class="tbs ' + cls + '"' + (band ? ' style="color:' + band.color + '"' : '') +
+        ' data-act="bsinfo" data-id="' + m.id + '" title="' + esc(bsInfo(m)) + '">' + esc(shown) + '</span>';
     } else if (f) {
-      bs = '<span class="tbs none">?</span>';
+      bs = '<span class="tbs none" data-act="bsinfo" data-id="' + m.id + '">?</span>';
     }
 
     let st;
@@ -1798,6 +1889,7 @@
     const act = el.dataset.act;
     if (act === 'toggle') goToWar();
     else if (act === 'settings') { state.showSettings = !state.showSettings; renderAll(); }
+    else if (act === 'bsinfo') { const m = state.enemy[el.dataset.id] || state.home[el.dataset.id]; if (m) toast(bsInfo(m)); }
     else if (act === 'bsff') { state.prefs.showFF = !state.prefs.showFF; store.set('prefs', state.prefs); renderAll(); }
     else if (act === 'jrfview') { state.prefs.jrfView = !state.prefs.jrfView; store.set('prefs', state.prefs); renderAll(); }
     else if (act === 'close') setOpen(false);
