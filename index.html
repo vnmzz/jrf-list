@@ -67,6 +67,31 @@
         margin: 20px 0;
       }
 
+      /* SHIT LIST | WAR ROOM switch */
+      .site-nav {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin: -6px 0 18px;
+      }
+
+      .site-nav a {
+        background: var(--panel);
+        color: var(--dim);
+        border: 1px solid #3a0d0d;
+        padding: 9px 18px;
+        font-weight: bold;
+        letter-spacing: 2px;
+        font-size: 12px;
+        text-decoration: none;
+      }
+
+      .site-nav a.on {
+        background: var(--red);
+        border-color: var(--red-bright);
+        color: #fff;
+      }
+
       h1 {
         color: var(--text);
         font-size: 22px;
@@ -353,6 +378,11 @@
         width="510"
       />
       <div class="welcome">WELCOME TO THE JRF FAMILY</div>
+
+      <nav class="site-nav">
+        <a href="./" class="on">SHIT LIST</a>
+        <a href="war.html">WAR ROOM</a>
+      </nav>
 
       <div class="divider"></div>
 

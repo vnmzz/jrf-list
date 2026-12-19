@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JRF War Room</title>
+    <style>
+      :root {
+        --bg: #111;
+        --panel: #202020;
+        --red-dark: #8b0000;
+        --red: #c40000;
+        --red-bright: #e00000;
+        --text: #ddd;
+        --muted: #999;
+        --dim: #aaa;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        background: #000;
+        color: var(--text);
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      .frame {
+        max-width: 900px;
+        margin: 24px auto;
+        background: var(--bg);
+        border: 2px solid var(--red-dark);
+        padding: 16px;
+        text-align: center;
+      }
+
+      .logo {
+        max-width: 500px;
+        width: 100%;
+        height: auto;
+        display: block;
+        margin: 0 auto 18px;
+      }
+
+      .welcome {
+        color: var(--dim);
+        letter-spacing: 3px;
+        font-size: 13px;
+        margin: 0 0 16px;
+      }
+
+      .site-nav {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin: 0 0 18px;
+      }
+
+      .site-nav a {
+        background: var(--panel);
+        color: var(--dim);
+        border: 1px solid #3a0d0d;
+        padding: 9px 18px;
+        font-weight: bold;
+        letter-spacing: 2px;
+        font-size: 12px;
+        text-decoration: none;
+      }
+
+      .site-nav a.on {
+        background: var(--red);
+        border-color: var(--red-bright);
+        color: #fff;
+      }
+
+      .divider {
+        height: 2px;
+        background: var(--red-dark);
+        margin: 20px 0;
+      }
+
+      h1 {
+        color: var(--text);
+        font-size: 22px;
+        font-weight: bold;
+        letter-spacing: 4px;
+        margin: 0 0 10px;
+      }
+
+      .subtitle {
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: 1px;
+        line-height: 1.7;
+        max-width: 560px;
+        margin: 0 auto 6px;
+      }
+
+      #jrf-war-room {
+        text-align: left;
+      }
+
+      .motto {
+        color: var(--red-bright);
+        font-weight: bold;
+        letter-spacing: 2px;
+        font-size: 11px;
+        line-height: 1.6;
+      }
+
+      @media (max-width: 640px) {
+        .frame {
+          margin: 0;
+          border-width: 0;
+          border-top: 2px solid var(--red-dark);
+          padding: 12px 6px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="frame">
+      <img
+        class="logo"
+        src="https://editor.torn.com/c5e172ce-f1d3-4abc-b654-a7606a1d6d50-3930723.jpg"
+        alt="JRF Reloaded"
+      />
+      <div class="welcome">WELCOME TO THE JRF FAMILY</div>
+
+      <nav class="site-nav">
+        <a href="./">SHIT LIST</a>
+        <a href="war.html" class="on">WAR ROOM</a>
+      </nav>
+
+      <div class="divider"></div>
+
+      <h1>WAR ROOM</h1>
+      <p class="subtitle">
+        The JRF War list in your browser: live enemy status, dibs and battle stats, shared with
+        everyone using the JRF War script. Log in with a Torn Public API key; it stays in your browser.
+      </p>
+
+      <div id="jrf-war-room"></div>
+
+      <div class="divider"></div>
+
+      <div class="motto">ONE FRONT // ONE FAMILY // ONE FIGHT</div>
+    </div>
+
+    <!-- Timestamp stops browsers reusing an old cached copy after an update -->
+    <script>
+      document.write('<script src="war.js?t=' + Date.now() + '"><\/script>');
+    </script>
+  </body>
+</html>
