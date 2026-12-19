@@ -1,4 +1,4 @@
-// JRF War, website version 1.4.2. Generated from jrf-war.user.js; edit that file, not this one.
+// JRF War, website version 1.4.3. Generated from jrf-war.user.js; edit that file, not this one.
 
 (function () {
   'use strict';
@@ -175,6 +175,17 @@
   };
 
   let lastServer = 0, lastTorn = 0, serverBusy = false, tornBusy = false, autoReloginTried = false;
+
+  // Website: one key for every page (set on the home page, stored as "apiKey").
+  if (SITE) {
+    const shared = (localStorage.getItem('apiKey') || '').trim();
+    if (isKey(shared) && shared !== state.key) {
+      state.key = shared;           // a different key: log in again with it
+      state.token = '';
+      store.del('token');
+      state.loginStatus = 'none';
+    }
+  }
 
   // -------------------------------------------------------------------
   // When to look for a war (between wars). Ranked war enlistment is Tuesday
@@ -451,6 +462,7 @@
       state.loginStatus = 'ok';
       state.version = -1;
       store.set('key', key);
+      if (SITE) { try { localStorage.setItem('apiKey', key); } catch (e) { /* storage blocked */ } } // share with the other pages
       store.set('token', r.token);
       store.set('me', state.me);
       autoReloginTried = false;
@@ -494,6 +506,7 @@
     state.war = null;
     store.del('token');
     store.del('key');
+    if (SITE) { try { localStorage.removeItem('apiKey'); } catch (e) { /* storage blocked */ } }
     store.del('me');
     renderAll();
     if (token) rpc('logout', { p_token: token }).catch(() => {});
@@ -563,6 +576,8 @@
         if (isKey(k)) return k;
       } catch (e) { /* not there */ }
     }
+    const siteFF = store.get('ffkey', '');
+    if (isKey(siteFF)) return siteFF; // "FF Scouter key" from the website home page
     return state.key;
   }
 
@@ -599,7 +614,8 @@
         state.ffError = '';
         ffWait = 60000;
       } else {
-        state.ffError = 'unavailable'; // no message: the BS column just shows a dash
+        // Inside Torn: no message, the BS column just shows a dash. On the website, say how to fix it.
+        state.ffError = SITE && data && data.code === 6 ? 'FF Scouter doesn\'t know this key, so no battle stats. Add the key you use with FF Scouter on the home page.' : 'unavailable';
         ffWait = 5 * 60000;
       }
     } catch (e) {
@@ -1335,7 +1351,7 @@
     if (touching) return;
     const notices = secRoot.querySelector('.notices');
     if (notices) {
-      const msgs = [state.tornError, state.serverError].filter(Boolean);
+      const msgs = [state.tornError, state.serverError, SITE && state.ffError !== 'unavailable' ? state.ffError : ''].filter(Boolean);
       notices.innerHTML = msgs.map((t) => '<div class="notice">' + esc(t) + '</div>').join('');
     }
     const list = secRoot.querySelector('.list');
@@ -2046,6 +2062,7 @@
     if (warCheckFresh && !warOn()) { /* between wars: no calls; the 30-minute check takes it from here */ }
     else refreshTorn().then(() => { if (warOn()) pollServer(); });
   }
+  else if (CONFIGURED && SITE && isKey(state.key)) login(state.key);
   else if (CONFIGURED && state.key && isKey(PDA_API_KEY) && state.key === PDA_API_KEY) login(state.key);
   tick();
 })();

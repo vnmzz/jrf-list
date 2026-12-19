@@ -3,18 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>JRF List</title>
+    <title>JRF</title>
     <style>
       :root {
         --bg: #111;
         --panel: #202020;
-        --panel-hover: #2a2a2a;
         --red-dark: #8b0000;
         --red: #c40000;
         --red-bright: #e00000;
         --text: #ddd;
         --muted: #999;
         --dim: #aaa;
+        --ok: #6fd59a;
+        --bad: #ff6b6b;
       }
 
       * {
@@ -27,10 +28,6 @@
         background: #000;
         color: var(--text);
         font-family: Arial, Helvetica, sans-serif;
-      }
-
-      a {
-        color: inherit;
       }
 
       .hidden {
@@ -67,86 +64,42 @@
         margin: 20px 0;
       }
 
-      /* SHIT LIST | WAR ROOM switch */
-      .site-nav {
-        display: flex;
-        justify-content: center;
-        gap: 8px;
-        margin: -6px 0 18px;
-      }
-
-      .site-nav a {
-        background: var(--panel);
-        color: var(--dim);
-        border: 1px solid #3a0d0d;
-        padding: 9px 18px;
-        font-weight: bold;
-        letter-spacing: 2px;
-        font-size: 12px;
-        text-decoration: none;
-      }
-
-      .site-nav a.on {
-        background: var(--red);
-        border-color: var(--red-bright);
-        color: #fff;
-      }
-
-      h1 {
+      h2 {
         color: var(--text);
-        font-size: 22px;
-        font-weight: bold;
-        letter-spacing: 4px;
-        margin: 0 0 10px;
+        font-size: 15px;
+        letter-spacing: 3px;
+        margin: 0 0 12px;
       }
 
-      .subtitle {
-        color: var(--muted);
-        font-size: 12px;
-        letter-spacing: 1px;
-        line-height: 1.7;
-        max-width: 560px;
-        margin: 0 auto;
-      }
-
-      .subtitle a {
-        color: var(--red-bright);
-        font-weight: bold;
-        text-decoration: none;
-      }
-
-      .subtitle a:hover {
-        text-decoration: underline;
-      }
-
-      .controls {
+      .panel {
         background: var(--panel);
-        padding: 20px 10px;
-        margin: 20px 0 16px;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        justify-content: center;
-        align-items: center;
+        border-left: 4px solid var(--red-dark);
+        padding: 18px 14px;
+        margin: 0 auto 16px;
+        max-width: 560px;
+        text-align: center;
       }
 
-      .controls input,
-      .controls select {
+      .row {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      input {
         background: var(--bg);
         color: var(--text);
         border: 1px solid #444;
         padding: 11px 10px;
-        font-size: 13px;
+        font-size: 14px;
         letter-spacing: 1px;
+        width: 260px;
         outline: none;
+        font-family: ui-monospace, Consolas, monospace;
       }
 
-      .controls input {
-        width: 230px;
-      }
-
-      .controls input:focus,
-      .controls select:focus {
+      input:focus {
         border-color: var(--red-bright);
       }
 
@@ -155,150 +108,105 @@
         background: var(--red);
         color: #fff;
         border: 1px solid var(--red-bright);
-        padding: 12px 22px;
+        padding: 11px 20px;
         font-weight: bold;
         letter-spacing: 2px;
         font-size: 13px;
         text-decoration: none;
         cursor: pointer;
+        font-family: Arial, Helvetica, sans-serif;
       }
 
       .btn:hover {
         background: var(--red-bright);
       }
 
+      .btn.ghost {
+        background: var(--bg);
+        border-color: #444;
+        color: var(--dim);
+      }
+
       .btn:disabled {
         opacity: 0.6;
-        cursor: not-allowed;
+        cursor: default;
       }
 
-      .api-message {
+      .note {
         color: var(--muted);
-        font-size: 11px;
-        letter-spacing: 1px;
-      }
-
-      .api-message a {
-        color: var(--red-bright);
-        font-weight: bold;
-      }
-
-      .table-wrap {
-        border-left: 4px solid var(--red-dark);
-        background: var(--panel);
-        overflow-x: auto;
-        text-align: left;
-      }
-
-      table {
-        width: 100%;
-        border-collapse: collapse;
-      }
-
-      th {
-        color: var(--red-bright);
         font-size: 12px;
-        letter-spacing: 2px;
-        text-transform: uppercase;
-        padding: 14px 12px;
-        border-bottom: 2px solid var(--red-dark);
+        letter-spacing: 1px;
+        line-height: 1.7;
+        margin: 10px 0 0;
       }
 
-      td {
-        color: var(--text);
-        font-size: 13px;
-        padding: 12px;
-        border-top: 1px solid #333;
-        vertical-align: middle;
-      }
-
-      #table-body tr:first-child td {
-        border-top: 0;
-      }
-
-      #table-body tr:hover {
-        background: var(--panel-hover);
-      }
-
-      #table-body tr.selected {
-        background: #3a0000;
-      }
-
-      .player a {
-        text-decoration: none;
+      .note a {
+        color: var(--red-bright);
         font-weight: bold;
       }
 
-      .player a:hover {
+      .who {
+        font-size: 16px;
+        letter-spacing: 1px;
+        margin: 0 0 6px;
+      }
+
+      .who b {
         color: #fff;
       }
 
-      .player .pid {
-        color: var(--muted);
-        font-weight: normal;
-        margin-left: 4px;
-      }
-
-      .mobile-meta {
-        display: none;
-        color: var(--muted);
-        font-size: 11px;
-        margin-top: 4px;
-      }
-
-      .status-okay {
-        color: #4caf50;
+      .ok {
+        color: var(--ok);
         font-weight: bold;
       }
 
-      .status-other {
-        color: var(--muted);
+      .bad {
+        color: var(--bad);
+        font-weight: bold;
       }
 
-      .attack-cell {
-        text-align: right;
-      }
-
-      .btn.attack {
-        padding: 7px 14px;
-        font-size: 11px;
-      }
-
-      .btn.attack.disabled {
-        background: #333;
-        border-color: #444;
-        color: #777;
-        cursor: not-allowed;
-      }
-
-      #no-data-message {
-        color: var(--muted);
-        padding: 14px;
-        font-size: 13px;
-      }
-
-      #loading-indicator {
-        position: fixed;
-        inset: 0;
+      .doors {
         display: flex;
-        align-items: center;
+        gap: 14px;
         justify-content: center;
-        background: rgba(0, 0, 0, 0.4);
+        flex-wrap: wrap;
+        margin: 6px 0 4px;
       }
 
-      .spinner {
-        width: 56px;
-        height: 56px;
-        border: 4px solid #333;
-        border-top-color: var(--red-bright);
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
+      .door {
+        flex: 1 1 220px;
+        max-width: 280px;
+        background: var(--panel);
+        border: 2px solid var(--red-dark);
+        padding: 22px 12px;
+        text-decoration: none;
+        color: var(--text);
       }
 
-      @keyframes spin {
-        to {
-          transform: rotate(360deg);
-        }
+      .door:hover {
+        border-color: var(--red-bright);
+        background: #2a1515;
+      }
+
+      .door .big {
+        display: block;
+        font-size: 20px;
+        font-weight: bold;
+        letter-spacing: 4px;
+        color: #fff;
+        margin-bottom: 8px;
+      }
+
+      .door .small {
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: 1px;
+        line-height: 1.6;
+      }
+
+      .door.locked {
+        opacity: 0.45;
+        pointer-events: none;
       }
 
       .motto {
@@ -309,64 +217,19 @@
         line-height: 1.6;
       }
 
-      #custom-popup-overlay {
-        position: fixed;
-        inset: 0;
-        background: rgba(0, 0, 0, 0.7);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 50;
-        padding: 16px;
-      }
-
-      .popup {
-        background: var(--bg);
-        border: 2px solid var(--red-dark);
-        padding: 22px;
-        max-width: 360px;
-        width: 100%;
-        text-align: center;
-      }
-
-      .popup p {
-        color: var(--text);
-        letter-spacing: 1px;
-        margin: 0 0 16px;
-      }
-
-      .popup .btn {
-        width: 100%;
-      }
-
       @media (max-width: 640px) {
         .frame {
           margin: 0;
-          border-width: 0 0 0 0;
+          border-width: 0;
           border-top: 2px solid var(--red-dark);
         }
 
-        .col-lvl,
-        .col-est {
-          display: none;
-        }
-
-        .mobile-meta {
-          display: block;
-        }
-
-        .controls input,
-        .controls select,
-        .controls .btn {
+        input,
+        .row .btn {
           width: 100%;
         }
       }
     </style>
-    <!-- Timestamp stops browsers reusing an old cached copy of the list after an update -->
-    <script>
-      document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
-      document.write('<script src="script.js?t=' + Date.now() + '"><\/script>');
-    </script>
   </head>
 
   <body>
@@ -375,66 +238,61 @@
         class="logo"
         src="https://editor.torn.com/c5e172ce-f1d3-4abc-b654-a7606a1d6d50-3930723.jpg"
         alt="JRF Reloaded"
-        width="510"
       />
       <div class="welcome">WELCOME TO THE JRF FAMILY</div>
 
-      <nav class="site-nav">
-        <a href="./" class="on">SHIT LIST</a>
-        <a href="war.html">WAR ROOM</a>
-      </nav>
-
       <div class="divider"></div>
 
-      <h1>JRF LIST</h1>
-      <p class="subtitle">
-        Everyone the faction has a grudge against, pulled from the
-        <a
-          href="https://www.torn.com/forums.php#/p=threads&f=999&t=16603689&"
-          target="_blank"
-          rel="noopener noreferrer"
-          >faction forum thread</a
-        >. Est. stats are FF Scouter estimates.
-      </p>
+      <!-- Step 1: your Torn key, once, for every page -->
+      <div class="panel" id="key-panel">
+        <h2>YOUR TORN KEY</h2>
 
-      <form class="controls" onsubmit="fetchData(); return false;">
-        <label for="api-key" class="hidden">API key</label>
-        <input type="text" name="api-key" id="api-key" placeholder="API KEY" autocomplete="off" />
-        <label for="list-select" class="hidden">List select</label>
-        <select id="list-select" name="list-select"></select>
-        <button type="submit" id="fetch-button" class="btn">FETCH</button>
-      </form>
+        <div id="key-entry">
+          <div class="row">
+            <input id="key-input" type="text" maxlength="16" placeholder="16-CHARACTER API KEY" autocomplete="off" spellcheck="false" />
+            <button id="key-save" class="btn">SAVE</button>
+          </div>
+          <p class="note">
+            No key?
+            <a href="https://www.torn.com/preferences.php#tab=api?step=addNewKey&title=JRF&type=1" target="_blank" rel="noopener">Make a Public key here</a>.
+            Enter it once and it works on every page. It stays in your browser.
+          </p>
+        </div>
 
-      <p id="api-message" class="api-message">
-        No API key?
-        <a
-          href="https://www.torn.com/preferences.php#tab=api?&step=addNewKey&title=jrflist&type=1"
-          target="_blank"
-          >Make one here</a
-        >
-        (public access is enough). Your key stays in your browser.
-      </p>
+        <div id="key-set" class="hidden">
+          <p class="who" id="who"></p>
+          <p class="note" id="ff-status"></p>
+          <div class="row" style="margin-top: 12px">
+            <button id="key-change" class="btn ghost">CHANGE KEY</button>
+            <button id="key-forget" class="btn ghost">FORGET KEY</button>
+          </div>
+        </div>
 
-      <div id="loading-indicator" class="hidden">
-        <div class="spinner"></div>
+        <!-- Only if FF Scouter doesn't know the key above -->
+        <div id="ff-entry" class="hidden" style="margin-top: 14px">
+          <p class="note" style="margin: 0 0 8px">
+            For battle stats, paste the key you use with FF Scouter (the one registered on
+            <a href="https://ffscouter.com" target="_blank" rel="noopener">ffscouter.com</a>):
+          </p>
+          <div class="row">
+            <input id="ff-input" type="text" maxlength="16" placeholder="FF SCOUTER KEY" autocomplete="off" spellcheck="false" />
+            <button id="ff-save" class="btn">SAVE</button>
+          </div>
+        </div>
+
+        <p class="note bad hidden" id="key-error"></p>
       </div>
 
-      <div id="data-table" class="hidden">
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Player</th>
-                <th class="col-lvl">Level</th>
-                <th class="col-est">Est. Stats</th>
-                <th>Status</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody id="table-body"></tbody>
-          </table>
-          <p id="no-data-message" class="hidden">No data available.</p>
-        </div>
+      <!-- Step 2: where to go -->
+      <div class="doors">
+        <a class="door" id="door-list" href="shitlist.html">
+          <span class="big">SHIT LIST</span>
+          <span class="small">Everyone we have a grudge against, with live status and Attack buttons.</span>
+        </a>
+        <a class="door" id="door-war" href="war.html">
+          <span class="big">WAR ROOM</span>
+          <span class="small">The live ranked war list: dibs, timers and battle stats, shared with the JRF War script.</span>
+        </a>
       </div>
 
       <div class="divider"></div>
@@ -442,11 +300,147 @@
       <div class="motto">ONE FRONT // ONE FAMILY // ONE FIGHT</div>
     </div>
 
-    <div id="custom-popup-overlay" class="hidden">
-      <div class="popup">
-        <p id="custom-popup-message"></p>
-        <button id="custom-popup-close" class="btn">CLOSE</button>
-      </div>
-    </div>
+    <script>
+      // One Torn key for the whole site. Shit List reads "apiKey"; the War Room reads it too.
+      const $ = (id) => document.getElementById(id);
+      const isKey = (k) => /^[A-Za-z0-9]{16}$/.test(k || "");
+      const setJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+      function show(id, on) {
+        $(id).classList.toggle("hidden", !on);
+      }
+
+      function error(text) {
+        $("key-error").textContent = text || "";
+        show("key-error", !!text);
+      }
+
+      async function tornUser(key) {
+        const url = "https://api.torn.com/user/?selections=basic&comment=JRFList&timestamp=" +
+          Math.floor(Date.now() / 1000) + "&key=" + encodeURIComponent(key);
+        const res = await fetch(url);
+        return res.json();
+      }
+
+      async function ffRegistered(key) {
+        try {
+          const res = await fetch("https://ffscouter.com/api/v1/check-key?key=" + encodeURIComponent(key));
+          const data = await res.json();
+          return !!(data && data.is_registered);
+        } catch (e) {
+          return null; // couldn't check
+        }
+      }
+
+      function storedFFKey() {
+        try {
+          const v = JSON.parse(localStorage.getItem("jrfwar.ffkey") || "null");
+          return isKey(v) ? v : "";
+        } catch (e) {
+          return "";
+        }
+      }
+
+      async function refresh() {
+        error("");
+        const key = (localStorage.getItem("apiKey") || "").trim();
+        if (!isKey(key)) {
+          show("key-entry", true);
+          show("key-set", false);
+          show("ff-entry", false);
+          return;
+        }
+        show("key-entry", false);
+        show("key-set", true);
+        $("who").textContent = "Checking your key…";
+        $("ff-status").textContent = "";
+        try {
+          const u = await tornUser(key);
+          if (u.error) {
+            $("who").innerHTML = '<span class="bad">Torn says: ' + (u.error.error || "key error") + "</span>";
+          } else {
+            $("who").innerHTML = "Signed in as <b></b> [" + u.player_id + "]";
+            $("who").querySelector("b").textContent = u.name;
+          }
+        } catch (e) {
+          $("who").innerHTML = '<span class="bad">Couldn&#39;t reach Torn. Try again in a minute.</span>';
+        }
+
+        // Battle stats come from FF Scouter, which only answers for keys registered there.
+        const ffKey = storedFFKey() || key;
+        const reg = await ffRegistered(ffKey);
+        if (reg === true) {
+          $("ff-status").innerHTML = 'FF Scouter battle stats: <span class="ok">✓ working</span>';
+          show("ff-entry", false);
+        } else if (reg === false) {
+          $("ff-status").innerHTML = 'FF Scouter battle stats: <span class="bad">✗ this key isn&#39;t registered on FF Scouter</span>';
+          show("ff-entry", true);
+        } else {
+          $("ff-status").textContent = "FF Scouter: couldn't check right now.";
+          show("ff-entry", false);
+        }
+      }
+
+      async function saveKey() {
+        const key = $("key-input").value.trim();
+        if (!isKey(key)) {
+          error("That doesn't look like a Torn API key (16 letters and numbers).");
+          return;
+        }
+        $("key-save").disabled = true;
+        try {
+          const u = await tornUser(key);
+          if (u.error) {
+            error("Torn says: " + (u.error.error || "key error"));
+            return;
+          }
+          const old = (localStorage.getItem("apiKey") || "").trim();
+          localStorage.setItem("apiKey", key); // Shit List
+          setJSON("jrfwar.key", key); // War Room
+          if (old !== key) {
+            localStorage.removeItem("jrfwar.token"); // War Room logs in again with the new key
+            localStorage.removeItem("jrfwar.me");
+          }
+          $("key-input").value = "";
+          refresh();
+        } catch (e) {
+          error("Couldn't reach Torn. Try again in a minute.");
+        } finally {
+          $("key-save").disabled = false;
+        }
+      }
+
+      async function saveFFKey() {
+        const k = $("ff-input").value.trim();
+        if (!isKey(k)) {
+          error("That doesn't look like an API key (16 letters and numbers).");
+          return;
+        }
+        $("ff-save").disabled = true;
+        const reg = await ffRegistered(k);
+        $("ff-save").disabled = false;
+        if (reg === false) {
+          error("FF Scouter doesn't know that key either. Use the key you signed up to ffscouter.com with.");
+          return;
+        }
+        setJSON("jrfwar.ffkey", k);
+        localStorage.removeItem("jrfwar.ff"); // fetch fresh battle stats with the new key
+        $("ff-input").value = "";
+        refresh();
+      }
+
+      function forgetKey() {
+        ["apiKey", "jrfwar.key", "jrfwar.token", "jrfwar.me", "jrfwar.ffkey"].forEach((k) => localStorage.removeItem(k));
+        refresh();
+      }
+
+      $("key-save").onclick = saveKey;
+      $("key-input").onkeydown = (e) => { if (e.key === "Enter") saveKey(); };
+      $("ff-save").onclick = saveFFKey;
+      $("ff-input").onkeydown = (e) => { if (e.key === "Enter") saveFFKey(); };
+      $("key-change").onclick = () => { show("key-entry", true); show("key-set", false); show("ff-entry", false); $("key-input").focus(); };
+      $("key-forget").onclick = forgetKey;
+      refresh();
+    </script>
   </body>
 </html>
